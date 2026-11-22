@@ -78,3 +78,16 @@ jobs:
           name: urban-goodz-vendor-release-${{ github.run_number }}
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 90
+
+      # Play Console requires an .aab, not an .apk. Unsigned like the APK
+      # above - the release upload keystore lives only on the machine that
+      # does the actual Play Console upload, not in CI secrets.
+      - name: Build App Bundle (release - unsigned)
+        run: flutter build appbundle --release
+
+      - name: Upload Release App Bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: urban-goodz-vendor-release-aab-${{ github.run_number }}
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 90
