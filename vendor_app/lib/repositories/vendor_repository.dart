@@ -384,6 +384,14 @@ class VendorRepository {
     body: {'status': status, 'notes': notes},
   );
 
+  Future<Map<String, dynamic>> serviceProviderEarnings() async {
+    final response = _map(await api.get('vendor/service-bookings/earnings'));
+    return {
+      'summary': _list(response['summary']),
+      'records': _pagedList(response['records']),
+    };
+  }
+
   Future<Map<String, dynamic>> serviceProviderProfile() async =>
       _map(await api.get('vendor/service-bookings/profile'));
   Future<void> updateServiceProviderProfile(Map<String, Object?> data) async =>
