@@ -20,11 +20,18 @@ jobs:
           docker image prune -af
           df -h /
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
 
       - run: flutter pub get
+
+      - run: flutter test
 
       - name: Restore signing key from secret
         env:
@@ -45,6 +52,22 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release
 
+      - name: Build release App Bundle (what Play accepts)
+        run: flutter build appbundle --release
+
+      - name: Verify upload certificate
+        env:
+          # Public SHA-256 of the vendor upload certificate Play expects.
+          EXPECTED: "F5:31:91:56:30:DB:B0:FC:1A:EC:9B:25:40:B7:3F:F8:43:8C:C3:3B:88:B4:52:F2:BD:97:51:EC:4B:59:A7:B5"
+        run: |
+          set -euo pipefail
+          aab=build/app/outputs/bundle/release/app-release.aab
+          actual=$(keytool -printcert -jarfile "$aab" | sed -n 's/.*SHA256: *//p' | head -n1)
+          echo "AAB signer SHA-256: $actual"
+          test "$actual" = "$EXPECTED"
+          grep '^version:' pubspec.yaml
+          sha256sum "$aab"
+
       - name: Remove signing key material
         if: always()
         run: rm -f android/upload-keystore.jks android/key.properties
@@ -53,4 +76,11 @@ jobs:
         with:
           name: vendor-app-release
           path: vendor_app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vendor-app-release-aab
+          path: vendor_app/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
           retention-days: 14
