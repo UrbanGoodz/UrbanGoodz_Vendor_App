@@ -8,7 +8,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:urban_goodz_vendor/controllers/vendor_auth_controller.dart';
 import 'package:urban_goodz_vendor/repositories/vendor_repository.dart';
 import 'package:urban_goodz_vendor/screens/vendor_onboarding_screen.dart';
-import 'package:urban_goodz_vendor/screens/vendor_registration_screen.dart';
 import 'package:urban_goodz_vendor/services/vendor_api_client.dart';
 import 'package:urban_goodz_vendor/theme/app_theme.dart';
 
@@ -38,41 +37,47 @@ void main() {
 
   tearDown(Get.reset);
 
-  testWidgets('Vendor onboarding renders sign-up entry and routes to VendorRegistrationScreen', (
+  Future<void> tapCreateAccount(
     WidgetTester tester,
+    Future<bool> Function(Uri) openUrl,
   ) async {
     await tester.pumpWidget(
       GetMaterialApp(
         theme: AppTheme.lightTheme,
-        home: const VendorOnboardingScreen(),
+        home: VendorOnboardingScreen(openUrl: openUrl),
       ),
     );
     await tester.pumpAndSettle();
-
-    // Identify the screen by its stable key, not by branding copy: the
-    // heading is Urban Goodz marketing text and changes independently of the
-    // sign-up entry point this test covers.
-    expect(find.byKey(const Key('vendor_login_screen')), findsOneWidget);
-
-    // Verify visible sign-up entry button
     final createAccount = find.byKey(const Key('vendor_create_account'));
-    expect(createAccount, findsOneWidget);
-
-    // Ensure visible and tap sign-up entry button
     await tester.ensureVisible(createAccount);
     await tester.tap(createAccount);
     await tester.pumpAndSettle();
+  }
 
-    // Verify route opened VendorRegistrationScreen
-    expect(find.byType(VendorRegistrationScreen), findsOneWidget);
-    expect(find.byKey(const Key('vendor_login_screen')), findsNothing);
-    expect(find.text('SUBMIT VENDOR APPLICATION'), findsOneWidget);
+  testWidgets('Create Account opens the web sign-up page', (tester) async {
+    final opened = <Uri>[];
+    await tapCreateAccount(tester, (url) async {
+      opened.add(url);
+      return true;
+    });
 
-    // Scroll and tap back button to return to login
-    await tester.ensureVisible(find.text('Already have an account? Sign In'));
-    await tester.tap(find.text('Already have an account? Sign In'));
-    await tester.pumpAndSettle();
-    expect(find.byType(VendorOnboardingScreen), findsOneWidget);
+    expect(opened, [
+      Uri.parse('https://admin.urbangoodzdelivery.com/vendor/apply'),
+    ]);
     expect(find.byKey(const Key('vendor_login_screen')), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('shows the address when no browser can be opened', (
+    tester,
+  ) async {
+    await tapCreateAccount(tester, (_) async => false);
+
+    expect(
+      find.text(
+        'Create your account at https://admin.urbangoodzdelivery.com/vendor/apply',
+      ),
+      findsOneWidget,
+    );
   });
 }
