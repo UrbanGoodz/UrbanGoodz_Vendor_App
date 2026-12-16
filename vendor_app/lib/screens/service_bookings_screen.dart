@@ -277,8 +277,7 @@ class _BookingCard extends StatelessWidget {
                   _ActionChip(
                     label: 'Cancel',
                     color: Colors.red,
-                    onTap: () =>
-                        controller.cancelBooking(booking.id, 'Cancelled'),
+                    onTap: () => _confirmCancel(context, 'Cancelled'),
                   ),
                 ],
               ),
@@ -298,10 +297,8 @@ class _BookingCard extends StatelessWidget {
                   _ActionChip(
                     label: 'Cancel',
                     color: Colors.red,
-                    onTap: () => controller.cancelBooking(
-                      booking.id,
-                      'Declined by provider',
-                    ),
+                    onTap: () =>
+                        _confirmCancel(context, 'Declined by provider'),
                   ),
                 ],
               ),
@@ -332,6 +329,34 @@ class _BookingCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  // Canceling is final, and on a paid booking the backend refunds the
+  // customer immediately, so a single tap must not be enough.
+  Future<void> _confirmCancel(BuildContext context, String reason) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cancel this booking?'),
+        content: const Text(
+          'This cannot be undone. If the customer has already paid, '
+          'they will be refunded now.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Keep booking'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Cancel booking'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await controller.cancelBooking(booking.id, reason);
+    }
   }
 
   String _formatDate(DateTime dt) {

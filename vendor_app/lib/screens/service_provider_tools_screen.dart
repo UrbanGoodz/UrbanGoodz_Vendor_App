@@ -15,6 +15,8 @@ class _ServiceProviderToolsScreenState
   final repository = Get.find<VendorRepository>();
   Map<String, dynamic> profile = {};
   List<Map<String, dynamic>> services = [];
+  // Null when earnings could not be loaded; the Payouts section is hidden.
+  List<Map<String, dynamic>>? earningsSummary;
   bool loading = true;
   String? error;
 
@@ -30,11 +32,33 @@ class _ServiceProviderToolsScreenState
       profile = await repository.serviceProviderProfile();
       services = await repository.providerServices();
       error = null;
+      earningsSummary = await _loadEarningsSummary();
     } on VendorApiException catch (exception) {
       error = exception.message;
     } finally {
       if (mounted) setState(() => loading = false);
     }
+  }
+
+  // The earnings endpoint answers 403 until the provider is approved. That
+  // must not put an error on the screen a new provider uses to onboard.
+  Future<List<Map<String, dynamic>>?> _loadEarningsSummary() async {
+    try {
+      final earnings = await repository.serviceProviderEarnings();
+      return List<Map<String, dynamic>>.from(earnings['summary'] as List);
+    } on VendorApiException catch (exception) {
+      if (exception.statusCode != 403) error = exception.message;
+      return null;
+    }
+  }
+
+  double _earningsFor(String status) {
+    final row = (earningsSummary ?? const []).firstWhere(
+      (r) => r['status']?.toString() == status,
+      orElse: () => const {},
+    );
+    return (double.tryParse(row['amount_minor']?.toString() ?? '0') ?? 0) /
+        100;
   }
 
   Future<void> _editProfile() async {
@@ -211,6 +235,30 @@ class _ServiceProviderToolsScreenState
                   label: const Text('Set weekday availability'),
                 ),
                 const Divider(),
+                if (earningsSummary != null) ...[
+                const Text(
+                  'Payouts',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _PayoutStat(
+                        label: 'Pending',
+                        amount: _earningsFor('pending'),
+                      ),
+                    ),
+                    Expanded(
+                      child: _PayoutStat(
+                        label: 'Paid out',
+                        amount: _earningsFor('paid'),
+                      ),
+                    ),
+                  ],
+                ),
+                const Divider(),
+                ],
                 const Text(
                   'Services',
                   style: TextStyle(fontWeight: FontWeight.bold),
@@ -236,5 +284,29 @@ class _ServiceProviderToolsScreenState
               ],
             ),
           ),
+  );
+}
+
+class _PayoutStat extends StatelessWidget {
+  final String label;
+  final double amount;
+
+  const _PayoutStat({required this.label, required this.amount});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          '\$${amount.toStringAsFixed(2)}',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    ),
   );
 }

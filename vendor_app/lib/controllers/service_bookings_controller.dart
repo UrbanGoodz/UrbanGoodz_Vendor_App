@@ -72,7 +72,7 @@ class ServiceBookingsController extends GetxController {
   }
 
   Future<void> cancelBooking(String id, String reason) async {
-    await updateStatus(id, 'declined', notes: reason);
+    await updateStatus(id, 'canceled', notes: reason);
   }
 
   Future<void> updateStatus(String id, String status, {String? notes}) async {

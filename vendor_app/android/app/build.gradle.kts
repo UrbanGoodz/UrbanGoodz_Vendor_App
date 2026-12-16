@@ -10,7 +10,11 @@ plugins {
 android {
     namespace = "com.urbangoodz.vendor"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // Pinned to NDK r28 so the rive package's native library (librive_text.so,
+    // built from source at app-build-time, not prebuilt) comes out 16KB-page
+    // aligned. r27 and earlier produce a 4KB-aligned .so regardless of the
+    // rive package version. See rive-app/rive-flutter#479.
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
