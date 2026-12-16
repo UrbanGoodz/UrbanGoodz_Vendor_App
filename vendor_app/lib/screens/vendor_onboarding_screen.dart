@@ -1,13 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:urban_goodz_vendor/controllers/vendor_auth_controller.dart';
 import 'package:urban_goodz_vendor/theme/app_theme.dart';
-import 'package:urban_goodz_vendor/screens/vendor_registration_screen.dart';
 import 'package:urban_goodz_vendor/screens/dashboard_screen.dart';
 import 'package:urban_goodz_vendor/screens/vendor_password_reset_screen.dart';
 
 class VendorOnboardingScreen extends StatefulWidget {
-  const VendorOnboardingScreen({super.key});
+  const VendorOnboardingScreen({super.key, this.openUrl});
+
+  /// Vendor sign-up lives on the web: the form needs a logo upload, a zone and
+  /// a map location, all of which `auth/vendor/register` requires.
+  static final signupUrl = Uri.parse(
+    'https://admin.urbangoodzdelivery.com/vendor/apply',
+  );
+
+  /// Overridden in tests; defaults to opening the system browser.
+  final Future<bool> Function(Uri url)? openUrl;
+
+  Future<void> _openSignup(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    var opened = false;
+    try {
+      opened = await (openUrl?.call(signupUrl) ??
+          launchUrl(signupUrl, mode: LaunchMode.externalApplication));
+    } catch (_) {}
+    if (!opened) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('Create your account at $signupUrl')),
+      );
+    }
+  }
 
   @override
   State<VendorOnboardingScreen> createState() => _VendorOnboardingScreenState();
@@ -594,7 +617,7 @@ class _VendorOnboardingScreenState extends State<VendorOnboardingScreen> {
                                    padding: const EdgeInsets.symmetric(vertical: 14),
                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                  ),
-                                 onPressed: () => Get.to(() => const VendorRegistrationScreen()),
+                                 onPressed: () => widget._openSignup(context),
                                  icon: const Icon(Icons.store_outlined, size: 20, color: AppTheme.dark),
                                  label: const Text(
                                    'Create Account',
