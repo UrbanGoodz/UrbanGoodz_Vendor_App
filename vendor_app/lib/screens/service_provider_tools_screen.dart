@@ -15,7 +15,8 @@ class _ServiceProviderToolsScreenState
   final repository = Get.find<VendorRepository>();
   Map<String, dynamic> profile = {};
   List<Map<String, dynamic>> services = [];
-  List<Map<String, dynamic>> earningsSummary = [];
+  // Null when earnings could not be loaded; the Payouts section is hidden.
+  List<Map<String, dynamic>>? earningsSummary;
   bool loading = true;
   String? error;
 
@@ -30,11 +31,8 @@ class _ServiceProviderToolsScreenState
     try {
       profile = await repository.serviceProviderProfile();
       services = await repository.providerServices();
-      final earnings = await repository.serviceProviderEarnings();
-      earningsSummary = List<Map<String, dynamic>>.from(
-        earnings['summary'] as List,
-      );
       error = null;
+      earningsSummary = await _loadEarningsSummary();
     } on VendorApiException catch (exception) {
       error = exception.message;
     } finally {
@@ -42,8 +40,20 @@ class _ServiceProviderToolsScreenState
     }
   }
 
+  // The earnings endpoint answers 403 until the provider is approved. That
+  // must not put an error on the screen a new provider uses to onboard.
+  Future<List<Map<String, dynamic>>?> _loadEarningsSummary() async {
+    try {
+      final earnings = await repository.serviceProviderEarnings();
+      return List<Map<String, dynamic>>.from(earnings['summary'] as List);
+    } on VendorApiException catch (exception) {
+      if (exception.statusCode != 403) error = exception.message;
+      return null;
+    }
+  }
+
   double _earningsFor(String status) {
-    final row = earningsSummary.firstWhere(
+    final row = (earningsSummary ?? const []).firstWhere(
       (r) => r['status']?.toString() == status,
       orElse: () => const {},
     );
@@ -225,6 +235,7 @@ class _ServiceProviderToolsScreenState
                   label: const Text('Set weekday availability'),
                 ),
                 const Divider(),
+                if (earningsSummary != null) ...[
                 const Text(
                   'Payouts',
                   style: TextStyle(fontWeight: FontWeight.bold),
@@ -247,6 +258,7 @@ class _ServiceProviderToolsScreenState
                   ],
                 ),
                 const Divider(),
+                ],
                 const Text(
                   'Services',
                   style: TextStyle(fontWeight: FontWeight.bold),
