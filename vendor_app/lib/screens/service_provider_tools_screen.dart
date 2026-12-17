@@ -62,6 +62,9 @@ class _ServiceProviderToolsScreenState
   }
 
   Future<void> _editProfile() async {
+    // Never save over a profile that did not load.
+    if (profile.isEmpty) return;
+    final modes = profile['location_modes'];
     final business = TextEditingController(
       text: profile['business_name']?.toString(),
     );
@@ -93,8 +96,12 @@ class _ServiceProviderToolsScreenState
               await repository.updateServiceProviderProfile({
                 'business_name': business.text.trim(),
                 'description': description.text.trim(),
-                'service_areas': <String>[],
-                'location_modes': ['mobile', 'in_person'],
+                // service_areas is deliberately not sent: this dialog does
+                // not edit them, and the API leaves omitted fields alone.
+                // location_modes is required, so the saved value goes back.
+                'location_modes': modes is List && modes.isNotEmpty
+                    ? modes
+                    : ['mobile', 'in_person'],
               });
               Get.back();
               await _load();

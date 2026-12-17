@@ -25,6 +25,11 @@ class VendorAuthController extends GetxController {
   final isLoading = false.obs;
   final errorMessage = RxnString();
 
+  /// True for an approved service provider who owns no store. Their session
+  /// only works against `vendor/service-bookings/*`; every store endpoint
+  /// answers 403 `store_inactive`.
+  final isServiceProvider = false.obs;
+
   /// One of: unknown | approved | pending | suspended | store_missing |
   /// denied | subscription_required. Every value maps to a state the backend
   /// actually emits; none is invented.
@@ -73,7 +78,9 @@ class VendorAuthController extends GetxController {
     if (Firebase.apps.isNotEmpty) {
       _tokenRefreshSubscription = FirebaseMessaging.instance.onTokenRefresh
           .listen((token) async {
-            if (isLoggedIn.value && token.isNotEmpty) {
+            if (isLoggedIn.value &&
+                !isServiceProvider.value &&
+                token.isNotEmpty) {
               await repository.updateFcmToken(token);
             }
           });
@@ -96,10 +103,9 @@ class VendorAuthController extends GetxController {
         _sessionToken = token;
         api.setToken(token);
         try {
-          await refreshProfile().timeout(const Duration(seconds: 15));
+          await _loadAccount().timeout(const Duration(seconds: 15));
           isLoggedIn.value = true;
-          await _connectRealtime();
-          await _registerFcmToken();
+          await _startStoreServices();
         } on VendorApiException catch (error) {
           if (error.statusCode == 401 || error.statusCode == 403) {
             await _clearSession();
@@ -191,11 +197,10 @@ class VendorAuthController extends GetxController {
       email.value = emailAddress.trim();
       // Identity comes from GET vendor/profile; the login response carries
       // only token, zone_wise_topic and module_type.
-      await refreshProfile();
+      await _loadAccount();
       approvalStatus.value = 'approved';
       isLoggedIn.value = true;
-      await _connectRealtime();
-      await _registerFcmToken();
+      await _startStoreServices();
       return true;
     } on VendorApiException catch (error) {
       approvalStatus.value = _accountStateFor(error);
@@ -252,6 +257,45 @@ class VendorAuthController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  /// Loads the store profile, or falls back to the service provider profile
+  /// for a provider with no store. The backend answers `store_inactive` both
+  /// for a suspended store and for no store at all; only the
+  /// service-bookings middleware tells them apart, and it admits the second
+  /// case solely for an approved provider.
+  Future<void> _loadAccount() async {
+    isServiceProvider.value = false;
+    try {
+      await refreshProfile();
+    } on VendorApiException catch (error) {
+      if (error.statusCode != 403 || _errorCode(error) != 'store_inactive') {
+        rethrow;
+      }
+      final Map<String, dynamic> provider;
+      try {
+        provider = await repository.serviceProviderProfile();
+      } on VendorApiException catch (fallbackError) {
+        if (fallbackError.statusCode == 401 ||
+            fallbackError.statusCode == 403) {
+          throw error;
+        }
+        rethrow;
+      }
+      if (provider['approval_status']?.toString() != 'approved') throw error;
+      isServiceProvider.value = true;
+      vendorId.value =
+          int.tryParse(provider['vendor_id']?.toString() ?? '') ?? 0;
+      businessName.value = provider['business_name']?.toString() ?? '';
+      approvalStatus.value = 'approved';
+    }
+  }
+
+  // Realtime and push registration are store features.
+  Future<void> _startStoreServices() async {
+    if (isServiceProvider.value) return;
+    await _connectRealtime();
+    await _registerFcmToken();
   }
 
   Future<void> refreshProfile() async {
@@ -363,7 +407,8 @@ class VendorAuthController extends GetxController {
 
   Future<void> logout() async {
     try {
-      await repository.logout();
+      // vendor/logout is a store endpoint; a storeless provider gets 403.
+      if (!isServiceProvider.value) await repository.logout();
     } finally {
       await _clearSession();
       isLoggedIn.value = false;
@@ -376,6 +421,7 @@ class VendorAuthController extends GetxController {
     _sessionToken = '';
     final preferences = await SharedPreferences.getInstance();
     await preferences.remove(_tokenKey);
+    isServiceProvider.value = false;
     businessName.value = '';
     ownerName.value = '';
     vendorId.value = 0;
