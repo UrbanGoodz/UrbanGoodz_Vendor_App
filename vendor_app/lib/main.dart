@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:urban_goodz_vendor/controllers/vendor_auth_controller.dart';
 import 'package:urban_goodz_vendor/screens/dashboard_screen.dart';
+import 'package:urban_goodz_vendor/screens/service_provider_home_screen.dart';
 import 'package:urban_goodz_vendor/screens/vendor_onboarding_screen.dart';
 import 'package:urban_goodz_vendor/theme/app_theme.dart';
 import 'package:urban_goodz_vendor/repositories/vendor_repository.dart';
@@ -37,7 +38,9 @@ class MyApp extends StatelessWidget {
         home: !authController.isInitialized.value
             ? const Scaffold(body: Center(child: CircularProgressIndicator()))
             : authController.isLoggedIn.value
-            ? DashboardScreen()
+            ? (authController.isServiceProvider.value
+                  ? const ServiceProviderHomeScreen()
+                  : DashboardScreen())
             : const VendorOnboardingScreen(),
       );
     });

@@ -1,3 +1,4 @@
+import 'package:urban_goodz_vendor/screens/service_provider_home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -109,7 +110,11 @@ class _VendorOnboardingScreenState extends State<VendorOnboardingScreen> {
     });
 
     if (succeeded) {
-      Get.offAll(() => DashboardScreen());
+      Get.offAll(
+        () => auth.isServiceProvider.value
+            ? const ServiceProviderHomeScreen()
+            : DashboardScreen(),
+      );
     }
   }
 

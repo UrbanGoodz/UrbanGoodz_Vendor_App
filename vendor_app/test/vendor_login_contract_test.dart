@@ -351,8 +351,10 @@ await auth.login(email, password);
         code,
         matches(
           RegExp(
-            r'if\s*\(\s*succeeded\s*\)\s*\{\s*Get\.offAll\(\(\)\s*=>\s*'
-            r'DashboardScreen\(\)\);',
+            r'if\s*\(\s*succeeded\s*\)\s*\{\s*Get\.offAll\(\s*\(\)\s*=>\s*'
+            r'auth\.isServiceProvider\.value\s*'
+            r'\?\s*const\s+ServiceProviderHomeScreen\(\)\s*'
+            r':\s*DashboardScreen\(\),\s*\);',
           ),
         ),
       );
