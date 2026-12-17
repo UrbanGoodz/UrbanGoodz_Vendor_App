@@ -78,10 +78,12 @@ class VendorAuthController extends GetxController {
     if (Firebase.apps.isNotEmpty) {
       _tokenRefreshSubscription = FirebaseMessaging.instance.onTokenRefresh
           .listen((token) async {
-            if (isLoggedIn.value &&
-                !isServiceProvider.value &&
-                token.isNotEmpty) {
-              await repository.updateFcmToken(token);
+            if (isLoggedIn.value && token.isNotEmpty) {
+              try {
+                await _saveFcmToken(token);
+              } catch (_) {
+                // Non-fatal: the next refresh or sign-in registers it again.
+              }
             }
           });
     }
@@ -398,17 +400,30 @@ class VendorAuthController extends GetxController {
       );
       final token = await FirebaseMessaging.instance.getToken();
       if (token != null && token.isNotEmpty) {
-        await repository.updateFcmToken(token);
+        await _saveFcmToken(token);
       }
     } catch (_) {
       // Push registration is non-fatal; login and API access remain available.
     }
   }
 
+  /// A provider with no store uses the service-bookings endpoint, because the
+  /// store endpoint answers 403 for them.
+  Future<void> _saveFcmToken(String token) => isServiceProvider.value
+      ? repository.updateProviderFcmToken(token)
+      : repository.updateFcmToken(token);
+
   Future<void> logout() async {
     try {
-      // vendor/logout is a store endpoint; a storeless provider gets 403.
-      if (!isServiceProvider.value) await repository.logout();
+      if (isServiceProvider.value) {
+        // Clears the server-side token. Not fatal if it fails (for example an
+        // older server): the phone still signs out below.
+        try {
+          await repository.providerLogout();
+        } catch (_) {}
+      } else {
+        await repository.logout();
+      }
     } finally {
       await _clearSession();
       isLoggedIn.value = false;

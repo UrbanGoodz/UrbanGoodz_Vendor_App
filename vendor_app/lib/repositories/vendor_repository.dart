@@ -91,6 +91,10 @@ class VendorRepository {
 
   Future<void> logout() async => api.post('vendor/logout');
 
+  /// Providers with no store cannot use vendor/logout (store-gated).
+  Future<void> providerLogout() async =>
+      api.post('vendor/service-bookings/logout');
+
   // ---------------------------------------------------------------------
   // Password recovery.
   //
@@ -250,6 +254,12 @@ class VendorRepository {
 
   Future<void> updateFcmToken(String token) async =>
       api.put('vendor/update-fcm-token', body: {'fcm_token': token});
+
+  /// Providers with no store cannot use vendor/update-fcm-token (store-gated).
+  Future<void> updateProviderFcmToken(String token) async => api.put(
+    'vendor/service-bookings/fcm-token',
+    body: {'fcm_token': token},
+  );
 
   Future<DailyBriefModel> dailyBrief() async {
     final data = _map(
