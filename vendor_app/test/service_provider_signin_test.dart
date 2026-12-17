@@ -38,7 +38,8 @@ class _Repo extends VendorRepository {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> fashionRequests() async => [];
+  Future<List<Map<String, dynamic>>> fashionRequests({String? status}) async =>
+      [];
 
   @override
   Future<Map<String, dynamic>> serviceProviderProfile() async {
