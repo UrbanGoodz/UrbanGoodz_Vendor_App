@@ -22,6 +22,8 @@ class _Repo extends VendorRepository {
   Map<String, dynamic> provider = {};
   int providerCalls = 0;
   int logoutCalls = 0;
+  int providerLogoutCalls = 0;
+  Object? providerLogoutError;
   Map<String, Object?>? saved;
 
   @override
@@ -63,6 +65,12 @@ class _Repo extends VendorRepository {
   @override
   Future<void> logout() async {
     logoutCalls++;
+  }
+
+  @override
+  Future<void> providerLogout() async {
+    providerLogoutCalls++;
+    if (providerLogoutError != null) throw providerLogoutError!;
   }
 }
 
@@ -148,8 +156,22 @@ void main() {
       await auth.logout();
 
       expect(repo.logoutCalls, 0);
+      expect(repo.providerLogoutCalls, 1);
       expect(auth.isLoggedIn.value, isFalse);
       expect(auth.isServiceProvider.value, isFalse);
+    });
+
+    test('a provider still signs out on the phone if the server call fails',
+        () async {
+      repo.profileError = _error(403, 'store_inactive');
+      repo.provider = {'approval_status': 'approved'};
+      repo.providerLogoutError = _error(404, 'not_found');
+      await auth.login('a@b.test', 'pw');
+
+      await auth.logout();
+
+      expect(repo.providerLogoutCalls, 1);
+      expect(auth.isLoggedIn.value, isFalse);
     });
   });
 
