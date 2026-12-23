@@ -468,7 +468,7 @@ class _OrderCard extends StatelessWidget {
               if (order.status == 'pending')
                 _ActionChip(
                   label: 'Confirm',
-                  color: AppTheme.accent,
+                  color: AppTheme.accentOnLight,
                   onTap: () =>
                       controller.updateOrderStatus(order.id, 'confirmed'),
                 ),
@@ -482,7 +482,7 @@ class _OrderCard extends StatelessWidget {
               if (order.status == 'preparing')
                 _ActionChip(
                   label: 'Mark Ready',
-                  color: AppTheme.accent,
+                  color: AppTheme.accentOnLight,
                   onTap: () => controller.updateOrderStatus(order.id, 'ready'),
                 ),
               if (order.status == 'ready')
@@ -558,7 +558,7 @@ class _StatusBadge extends StatelessWidget {
         label = 'Pending';
         break;
       case 'confirmed':
-        bgColor = AppTheme.accent;
+        bgColor = AppTheme.accentOnLight;
         label = 'Confirmed';
         break;
       case 'preparing':
@@ -566,7 +566,7 @@ class _StatusBadge extends StatelessWidget {
         label = 'Preparing';
         break;
       case 'ready':
-        bgColor = AppTheme.accent;
+        bgColor = AppTheme.accentOnLight;
         label = 'Ready';
         break;
       case 'completed':

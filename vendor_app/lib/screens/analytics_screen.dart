@@ -241,7 +241,7 @@ class AnalyticsScreen extends StatelessWidget {
                         child: LinearProgressIndicator(
                           value: slot.value / maxCount,
                           backgroundColor: AppTheme.beige.withOpacity(0.5),
-                          color: AppTheme.accent,
+                          color: AppTheme.accentOnLight,
                           minHeight: 16,
                         ),
                       ),
@@ -272,10 +272,10 @@ class AnalyticsScreen extends StatelessWidget {
   Color _categoryColor(String category) {
     final colors = [
       AppTheme.primary,
-      AppTheme.accent,
-      AppTheme.accent,
+      AppTheme.accentOnLight,
+      AppTheme.accentOnLight,
       AppTheme.primary,
-      AppTheme.accent,
+      AppTheme.accentOnLight,
       AppTheme.primary,
     ];
     return colors[category.hashCode.abs() % colors.length];

@@ -469,7 +469,7 @@ class _DashboardTab extends StatelessWidget {
         color = Colors.redAccent;
         break;
       default:
-        color = AppTheme.accent;
+        color = AppTheme.accentOnLight;
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -554,7 +554,7 @@ class _DashboardTab extends StatelessWidget {
             title: 'Active Orders',
             value: '${c.activeOrders.value}',
             icon: Icons.receipt,
-            color: AppTheme.accent,
+            color: AppTheme.accentOnLight,
           ),
           _MetricCard(
             title: 'Avg Rating',
@@ -954,7 +954,7 @@ class _StatusBadge extends StatelessWidget {
         label = 'Pending';
         break;
       case 'confirmed':
-        bgColor = AppTheme.accent;
+        bgColor = AppTheme.accentOnLight;
         label = 'Confirmed';
         break;
       case 'preparing':
@@ -962,7 +962,7 @@ class _StatusBadge extends StatelessWidget {
         label = 'Preparing';
         break;
       case 'ready':
-        bgColor = AppTheme.accent;
+        bgColor = AppTheme.accentOnLight;
         label = 'Ready';
         break;
       case 'completed':
