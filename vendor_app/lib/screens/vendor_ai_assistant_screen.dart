@@ -172,7 +172,7 @@ class _VendorAiAssistantScreenState extends State<VendorAiAssistantScreen> {
               margin: const EdgeInsets.symmetric(vertical: 4),
               child: ListTile(
                 leading: const CircleAvatar(
-                  backgroundColor: AppTheme.accent,
+                  backgroundColor: AppTheme.primary,
                   child: Icon(Icons.flash_on, color: AppTheme.white),
                 ),
                 title: Text(title),

@@ -82,7 +82,7 @@ class RevenueTrackingScreen extends StatelessWidget {
             'Total Paid Out',
             '\$${c.totalPayouts.toStringAsFixed(0)}',
             Icons.payments,
-            AppTheme.accent,
+            AppTheme.accentOnLight,
           ),
         ],
       ),
@@ -337,7 +337,7 @@ class RevenueTrackingScreen extends StatelessWidget {
       case 'Order Revenue':
         return AppTheme.primary;
       case 'Service Booking':
-        return AppTheme.accent;
+        return AppTheme.accentOnLight;
       case 'Payout':
         return Colors.red;
       default:
@@ -453,7 +453,7 @@ class _StatusBadge extends StatelessWidget {
         label = 'Pending';
         break;
       case 'completed':
-        bgColor = AppTheme.accent;
+        bgColor = AppTheme.accentOnLight;
         label = 'Completed';
         break;
       default:

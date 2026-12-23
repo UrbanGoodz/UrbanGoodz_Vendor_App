@@ -264,7 +264,7 @@ class _BookingCard extends StatelessWidget {
                 children: [
                   _ActionChip(
                     label: 'Accept fixed price',
-                    color: AppTheme.accent,
+                    color: AppTheme.accentOnLight,
                     onTap: () => controller.confirmBooking(booking.id),
                   ),
                   const SizedBox(width: 8),
@@ -289,7 +289,7 @@ class _BookingCard extends StatelessWidget {
                 children: [
                   _ActionChip(
                     label: 'En route',
-                    color: AppTheme.accent,
+                    color: AppTheme.accentOnLight,
                     onTap: () =>
                         controller.updateStatus(booking.id, 'en_route'),
                   ),
@@ -442,7 +442,7 @@ class _StatusBadge extends StatelessWidget {
     String label;
     switch (status) {
       case 'upcoming':
-        bgColor = AppTheme.accent;
+        bgColor = AppTheme.accentOnLight;
         label = 'Upcoming';
         break;
       case 'requested':
@@ -450,7 +450,7 @@ class _StatusBadge extends StatelessWidget {
         label = 'Requested';
         break;
       case 'quoted':
-        bgColor = AppTheme.accent;
+        bgColor = AppTheme.accentOnLight;
         label = 'Quoted';
         break;
       case 'accepted':
@@ -458,7 +458,7 @@ class _StatusBadge extends StatelessWidget {
         label = 'Accepted';
         break;
       case 'en_route':
-        bgColor = AppTheme.accent;
+        bgColor = AppTheme.accentOnLight;
         label = 'En route';
         break;
       case 'started':

@@ -5,6 +5,9 @@ class AppTheme {
   static const Color dark = Color(0xFF161616);
   static const Color beige = Color(0xFFE2D3BF);
   static const Color accent = Color(0xFFE5E276);
+
+  /// The pale yellow accent cannot be seen on white or beige. Use this for icons and text there.
+  static const Color accentOnLight = Color(0xFF7A6A00);
   static const Color white = Color(0xFFFFFFFF);
 
   static ThemeData get lightTheme => ThemeData(
@@ -28,6 +31,7 @@ class AppTheme {
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
+      hintStyle: TextStyle(color: dark.withOpacity(0.55)),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
     ),
     textTheme: const TextTheme(

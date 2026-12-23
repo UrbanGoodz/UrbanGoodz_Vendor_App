@@ -87,7 +87,21 @@ class VendorRepository {
   }
 
   Future<Map<String, dynamic>> profile() async =>
-      _map(await api.get('vendor/profile'));
+      withSingleStore(_map(await api.get('vendor/profile')));
+
+  /// The server sends `stores` as a list of one. The app reads it as a single
+  /// store, so the name stayed blank and the store always showed as closed.
+  static Map<String, dynamic> withSingleStore(Map<String, dynamic> profile) {
+    final stores = profile['stores'];
+    if (stores is! List) return profile;
+    final first = stores.isEmpty ? null : stores.first;
+    return {
+      ...profile,
+      'stores': first is Map
+          ? Map<String, dynamic>.from(first)
+          : <String, dynamic>{},
+    };
+  }
 
   Future<void> logout() async => api.post('vendor/logout');
 

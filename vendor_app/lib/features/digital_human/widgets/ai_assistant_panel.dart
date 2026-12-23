@@ -41,8 +41,12 @@ class AiAssistantPanel extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              profile.accentColor.withValues(alpha: 0.12),
-              Colors.black.withValues(alpha: 0.25),
+              // Solid and dark: the text on this card is white.
+              Color.alphaBlend(
+                profile.accentColor.withValues(alpha: 0.28),
+                const Color(0xFF161616),
+              ),
+              const Color(0xFF161616),
             ],
           ),
           borderRadius: BorderRadius.circular(24),
